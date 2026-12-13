@@ -8,7 +8,10 @@
     "7d": "7 days",
     "30d": "30 days",
     "12m": "12 months",
-    "all": "All"
+    "all": "All",
+    "prev": "Previous period",
+    "next": "Next period",
+    "current": "Back to the current period"
   },
   "kpi": {
     "sessions": "Cleanings",
@@ -160,5 +163,9 @@
     "peak": "Short peak",
     "show": "Show on the timeline",
     "away": "Robot away from the dock"
+  },
+  "now": {
+    "title": "Now",
+    "drying_left": "{time} of drying left"
   }
 }

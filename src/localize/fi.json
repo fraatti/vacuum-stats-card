@@ -8,7 +8,10 @@
     "7d": "7 pv",
     "30d": "30 pv",
     "12m": "12 kk",
-    "all": "Kaikki"
+    "all": "Kaikki",
+    "prev": "Edellinen jakso",
+    "next": "Seuraava jakso",
+    "current": "Takaisin nykyiseen jaksoon"
   },
   "kpi": {
     "sessions": "Siivouskerrat",
@@ -160,5 +163,9 @@
     "peak": "Lyhyt piikki",
     "show": "Näytä aikajanalla",
     "away": "Robotti poissa telakalta"
+  },
+  "now": {
+    "title": "Nyt",
+    "drying_left": "kuivausta jäljellä {time}"
   }
 }

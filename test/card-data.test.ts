@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { discoverRoles } from "../src/data/discovery";
-import { buildView } from "../src/data/view";
+import { buildView, periodRange } from "../src/data/view";
 import type { HomeAssistant } from "../src/ha";
 import { computeStats, localDate } from "../src/stats";
 import { loadFixture, SAROS20_ROLES as R, toInput } from "./fixture";
@@ -28,6 +28,28 @@ describe("period view", () => {
     const total = v.buckets.reduce((a, b) => a + (b.energyWh ?? 0), 0);
     expect(total).toBeCloseTo(result.energyWh!.total, 0);
     expect(v.kpi.sessions).toBe(14);
+  });
+
+  it("going back: the previous 7 days, and the two weeks add up to 14 days", () => {
+    const now = buildView(result, "7d", today);
+    const prev = buildView(result, "7d", today, 1);
+    expect(prev.range).toEqual({ first: "2027-01-18", last: "2027-01-24" });
+    expect(prev.buckets.map((b) => b.key)).toEqual(["2027-01-18", "2027-01-19", "2027-01-20", "2027-01-21", "2027-01-22", "2027-01-23", "2027-01-24"]);
+    const both = buildView(result, "30d", today);
+    const inTwoWeeks = both.sessions.filter((s) => s.start >= Date.parse("2027-01-18T00:00:00+02:00") / 1000).length;
+    expect(now.kpi.sessions + prev.kpi.sessions).toBe(inTwoWeeks);
+    expect(now.hasEarlier).toBe(true);
+    // The data starts on 10 January: nothing before the third week back.
+    expect(buildView(result, "7d", today, 2).hasEarlier).toBe(true);
+    expect(buildView(result, "7d", today, 3).hasEarlier).toBe(false);
+    expect(buildView(result, "30d", today).hasEarlier).toBe(false);
+  });
+
+  it("period ranges: days, months and years back", () => {
+    expect(periodRange("30d", "2027-03-01", 1)).toEqual({ first: "2027-01-01", last: "2027-01-30" });
+    expect(periodRange("12m", "2027-03-15")).toEqual({ first: "2026-04-01", last: "2027-03-15" });
+    expect(periodRange("12m", "2027-03-15", 1)).toEqual({ first: "2025-04-01", last: "2026-03-31" });
+    expect(periodRange("all", "2027-03-15", 0, "2026-11-01")).toEqual({ first: "2026-11-01", last: "2027-03-15" });
   });
 
   it("energy split is sorted and standby comes first", () => {

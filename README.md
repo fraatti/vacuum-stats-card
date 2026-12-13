@@ -4,7 +4,7 @@ A Home Assistant dashboard card that shows how your robot vacuum is used and how
 
 Built for **Roborock** (core integration) first. Other vacuums work with less detail.
 
-<img src="docs/card-desktop.png" alt="The card on a computer: key figures on top, then two columns – energy over time and the cleaning list on the left, energy by activity, efficiency and battery health on the right">
+<img src="docs/card-desktop.png" alt="The card on a computer: the robot's current status and ‹ › period navigation in the header, key figures on top, then two columns – energy over time and the cleaning list on the left, energy by activity, efficiency and battery health on the right">
 
 On a phone or in a narrow column the sections stack:
 
@@ -19,6 +19,7 @@ On a phone or in a narrow column the sections stack:
 
 | Section | Content |
 |---|---|
+| Header | What the robot is doing now (from Home Assistant's live state: cleaning, returning, charging, drying with the time left…), its map, battery and the dock's power, plus any error. With the integration, ‹ › next to the period buttons steps back to earlier weeks, 30-day periods or years |
 | Key figures | Cleanings, cleaning time, area, energy, energy per cleaning, standby power |
 | Over time | Bars per day (7 / 30 days) or month (12 months): energy split by activity, cleanings by type, time or area. Tap a day to open it on the timeline |
 | Cleanings | Every cleaning with type, map, duration, area and energy. Tap one for phases (vacuuming → mopping), battery used, charging time, mop washes and drying, interruptions, errors and its energy by activity; *Show on the timeline* opens its day |

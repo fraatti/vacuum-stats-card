@@ -10,6 +10,7 @@ import {
   type VacuumStatsCardConfig,
 } from "./config";
 import { discoverRoles } from "./data/discovery";
+import { BIN_EMPTY_STATUS, DOCKED_STATUSES, isCleaningStatus, MOP_WASH_STATUS, NO_ERROR_VALUES } from "./stats/states";
 import { fetchHistory } from "./data/history";
 import { buildView, type ViewModel } from "./data/view";
 import type { HomeAssistant } from "./ha";
@@ -35,7 +36,7 @@ import "./editor";
 
 type Panel = "energy" | "metrics" | "battery";
 
-const VERSION = "0.1.0-beta.9";
+const VERSION = "0.1.0-beta.10";
 /** Extra history before the period so that sessions starting just before it are complete. */
 const LOOKBACK_S = 24 * 3600;
 const REFRESH_MS = 10 * 60 * 1000;
@@ -53,6 +54,8 @@ export class VacuumStatsCard extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @state() private config?: VacuumStatsCardConfig;
   @state() private period: Period = DEFAULT_CONFIG.period;
+  /** Periods back from the current one (integration data only). */
+  @state() private offset = 0;
   @state() private metric: SeriesMetric = "energy";
   @state() private result?: StatsResult;
   @state() private firstTime: number | null = null;
@@ -101,6 +104,7 @@ export class VacuumStatsCard extends LitElement {
     if (changed) {
       this.generation++; // results of loads started for the old config are dropped
       this.period = config.period ?? DEFAULT_CONFIG.period;
+      this.offset = 0;
       this.result = undefined;
       this.error = undefined;
       this.lastLoadPeriod = undefined;
@@ -271,20 +275,28 @@ export class VacuumStatsCard extends LitElement {
     const f = new Formatter(this.uiLanguage, this.timeZone, t);
     const title = c.title ?? st?.attributes.friendly_name ?? t("card.default_title");
     const sections = new Set<Section>(c.sections ?? DEFAULT_CONFIG.sections);
-    const view = this.result ? buildView(this.result, this.period, localDate(this.now, this.timeZone)) : undefined;
+    // Only the integration keeps the history needed to go back; the recorder covers the current period.
+    const offset = this.source === "integration" ? this.offset : 0;
+    const view = this.result ? buildView(this.result, this.period, localDate(this.now, this.timeZone), offset) : undefined;
     let metric = this.metric;
     if (view && ((metric === "energy" && !view.hasEnergy) || (metric === "area" && !view.hasArea))) metric = "sessions";
 
     const maxWidth = c.max_width && c.max_width > 0 ? `max-width:${c.max_width}px;margin-inline:auto` : "";
     return html`<ha-card style=${maxWidth} class=${this.dark ? "dark" : ""}>
       <div class="header">
-        <div class="title"><ha-icon icon="mdi:robot-vacuum"></ha-icon>${title}</div>
-        <div class="chips" role="group">
-          ${PERIODS.map(
-            (p) => html`<button aria-pressed=${p === this.period} @click=${() => (this.period = p)}>
-              ${t(`period.${p}`)}
-            </button>`,
-          )}
+        <div class="title-wrap">
+          <div class="title"><ha-icon icon="mdi:robot-vacuum"></ha-icon>${title}</div>
+          ${st ? this.renderNow(t, f) : nothing}
+        </div>
+        <div class="header-ctl">
+          ${view && this.source === "integration" && this.period !== "all" ? this.renderPeriodNav(view, offset, t, f) : nothing}
+          <div class="chips" role="group">
+            ${PERIODS.map(
+              (p) => html`<button aria-pressed=${p === this.period} @click=${() => this.choosePeriod(p)}>
+                ${t(`period.${p}`)}
+              </button>`,
+            )}
+          </div>
         </div>
       </div>
       ${this.error
@@ -293,6 +305,114 @@ export class VacuumStatsCard extends LitElement {
           ? html`<div class="status">${t("status.loading")}</div>`
           : this.renderBody(view, metric, sections, t, f)}
     </ha-card>`;
+  }
+
+  private rolesCache?: { entities: unknown; config: unknown; roles: Partial<Record<Role, string>> };
+
+  /** Roles for the live status line; discovery runs again only when the entity registry or config changes. */
+  private liveRoles(): Partial<Record<Role, string>> {
+    const c = this.rolesCache;
+    if (c && c.entities === this.hass!.entities && c.config === this.config) return c.roles;
+    const roles = this.roles();
+    this.rolesCache = { entities: this.hass!.entities, config: this.config, roles };
+    return roles;
+  }
+
+  /** What the robot is doing right now: "● Cleaning · Downstairs · 64 % · 42 W". */
+  private renderNow(t: Localize, f: Formatter): TemplateResult | typeof nothing {
+    const hass = this.hass!;
+    const roles = this.liveRoles();
+    const get = (role: Role) => (roles[role] ? hass.states[roles[role]!] : undefined);
+    const ok = (s?: { state: string }) => s && s.state !== "unavailable" && s.state !== "unknown";
+    const num = (s?: { state: string }) => (ok(s) && Number.isFinite(Number(s!.state)) ? Number(s!.state) : null);
+    const vacuum = hass.states[this.config!.entity]!;
+    const status = get("status");
+    const battery = num(get("battery"));
+    const dryingObj = get("drying");
+    let dryingMin = num(dryingObj);
+    if (dryingMin != null) {
+      const u = dryingObj!.attributes.unit_of_measurement;
+      dryingMin = u === "s" ? dryingMin / 60 : u === "h" ? dryingMin * 60 : dryingMin;
+    }
+    const powerObj = get("power");
+    let watts = num(powerObj);
+    if (watts != null && powerObj!.attributes.unit_of_measurement === "kW") watts *= 1000;
+
+    const docked = (): Activity => {
+      const drying = (dryingMin ?? 0) > 0;
+      const full = battery == null || battery >= 100;
+      return drying ? (full ? "drying" : "charging_drying") : full ? "standby" : "charging";
+    };
+    const s = ok(status) ? status!.state : null;
+    let act: Activity;
+    if (s) {
+      act =
+        s === MOP_WASH_STATUS ? "mop_washing"
+        : s === BIN_EMPTY_STATUS ? "bin_emptying"
+        : DOCKED_STATUSES.has(s) && s !== "charging_problem" ? docked()
+        : isCleaningStatus(s) ? "cleaning"
+        : "other";
+    } else if (!ok(vacuum)) act = "unknown";
+    else act = vacuum.state === "docked" ? docked() : vacuum.state === "cleaning" ? "cleaning" : "other";
+
+    // On the dock the card's own words say more than "Charging" (drying, standby…);
+    // elsewhere Home Assistant's translated status is the most precise ("Returning home", "Paused").
+    const shown = s ? status! : vacuum;
+    const haText = () =>
+      hass.formatEntityState?.(shown) ?? shown.state.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+    const onDock = ["standby", "charging", "charging_drying", "drying", "mop_washing", "bin_emptying"].includes(act);
+    const parts: string[] = [onDock ? t(`activity.${act}`) : haText()];
+    if ((act === "drying" || act === "charging_drying") && dryingMin) {
+      parts.push(t("now.drying_left", { time: f.duration(dryingMin) }));
+    }
+    const map = get("map");
+    if (act === "cleaning" && ok(map)) parts.push(map!.state);
+    if (battery != null) parts.push(`${f.num(battery)} %`);
+    if (watts != null) parts.push(f.power(watts));
+    const err = get("error");
+    const error = ok(err) && !NO_ERROR_VALUES.has(err!.state) ? (hass.formatEntityState?.(err!) ?? err!.state) : null;
+    return html`<div class="now" title=${t("now.title")}>
+      <i class=${act === "cleaning" ? "active" : ""} style="background:${activityFill(act)}"></i>
+      <span>${parts.join(" · ")}</span>
+      ${error ? html`<span class="now-error"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${error}</span>` : nothing}
+    </div>`;
+  }
+
+  private choosePeriod(p: Period): void {
+    this.period = p;
+    this.offset = 0;
+    this.timelineDay = undefined;
+  }
+
+  private goPeriod(offset: number): void {
+    this.offset = Math.max(0, offset);
+    this.timelineDay = undefined; // the timeline follows to the latest cleaning of the period shown
+    this.tlHover = null;
+  }
+
+  /** ‹ 30.11.–6.12. › : earlier periods, like the day buttons of the timeline. */
+  private renderPeriodNav(v: ViewModel, offset: number, t: Localize, f: Formatter): TemplateResult {
+    const month = this.period === "12m";
+    const thisYear = localDate(this.now, this.timeZone).slice(0, 4);
+    const sameYear = v.range.first.slice(0, 4) === v.range.last.slice(0, 4);
+    const label = (date: string, withYear: boolean) =>
+      month
+        ? f.bucketLabel(date.slice(0, 7), true, true)
+        : f.bucketLabel(date, false) + (withYear ? date.slice(0, 4) : "");
+    const year = !sameYear || v.range.last.slice(0, 4) !== thisYear;
+    const text = `${label(v.range.first, !sameYear)}–${label(v.range.last, year)}`;
+    return html`<span class="chips period-nav" role="group">
+      <button aria-label=${t("period.prev")} title=${t("period.prev")} ?disabled=${!v.hasEarlier} @click=${() => this.goPeriod(offset + 1)}>‹</button>
+      <button
+        class="range"
+        title=${offset ? t("period.current") : ""}
+        ?disabled=${offset === 0}
+        @click=${() => this.goPeriod(0)}
+      >
+        ${text}
+      </button>
+      <button aria-label=${t("period.next")} title=${t("period.next")} ?disabled=${offset === 0} @click=${() => this.goPeriod(offset - 1)}>›</button>
+    </span>`;
   }
 
   /**
@@ -561,6 +681,10 @@ export class VacuumStatsCard extends LitElement {
   /** The day on the timeline: the chosen one, else the day of the latest cleaning, else today. */
   private shownDay(v: ViewModel): string {
     if (this.timelineDay) return this.timelineDay;
+    // An earlier period: its latest cleaning, else its last day.
+    if (this.offset && this.source === "integration" && this.period !== "all") {
+      return v.sessions[0] ? this.dayOf(v.sessions[0].start) : v.range.last;
+    }
     const latest = this.result?.sessions.reduce<Session | undefined>((a, s) => (!a || s.start > a.start ? s : a), undefined);
     return latest ? this.dayOf(latest.start) : this.dayOf(this.now);
   }

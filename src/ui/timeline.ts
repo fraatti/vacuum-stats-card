@@ -82,6 +82,9 @@ export function activityAt(data: TimelineData, t: number): Activity | null {
  * One day of power (line) over what the robot was doing (background colour), with the
  * cleanings as bars above it and the short peaks the 5-minute mean hides as markers.
  */
+/** Peaks closer than this share one value label. */
+const PEAK_LABEL_GAP_S = 90 * 60;
+
 export function timelineChart(o: TimelineChartOptions): TemplateResult {
   const span = o.end - o.start;
   const pct = (t: number) => ((Math.min(Math.max(t, o.start), o.end) - o.start) / span) * 100;
@@ -89,6 +92,20 @@ export function timelineChart(o: TimelineChartOptions): TemplateResult {
   const max = niceMax(Math.max(0, ...(power ?? []).map((x) => x ?? 0)));
   const y = (w: number) => 100 - (Math.min(w, max) / max) * 100;
 
+  // Peaks close together would print their values on top of each other: only the highest
+  // of each group gets a value, the others keep their marker (and the value as a tooltip).
+  const labelled = new Set<number>();
+  const peaks = o.data.peaks;
+  for (let i = 0; i < peaks.length; ) {
+    let j = i;
+    let best = i;
+    while (j + 1 < peaks.length && peaks[j + 1]![0] - peaks[j]![0] < PEAK_LABEL_GAP_S) {
+      j++;
+      if (peaks[j]![1] > peaks[best]![1]) best = j;
+    }
+    labelled.add(best);
+    i = j + 1;
+  }
   const segments: string[] = [];
   if (power) {
     let cur: string[] = [];
@@ -178,8 +195,8 @@ export function timelineChart(o: TimelineChartOptions): TemplateResult {
           </svg>`
         : nothing}
       ${o.data.peaks.map(
-        ([t, w]) => html`<span class="tl-peak" style="left:${pct(t)}%" title=${o.formatPower(w)}
-          ><i></i>${o.formatPower(w)}</span
+        ([t, w], i) => html`<span class="tl-peak" style="left:${pct(t)}%" title=${o.formatPower(w)}
+          ><i></i>${labelled.has(i) ? o.formatPower(w) : nothing}</span
         >`,
       )}
       ${o.readout ? html`<div class="tl-readout">${o.readout}</div>` : nothing}

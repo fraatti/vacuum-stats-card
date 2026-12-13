@@ -42,6 +42,10 @@ export interface ViewModel {
   hasEnergy: boolean;
   /** False when no area sensor is available. */
   hasArea: boolean;
+  /** The dates the period covers (YYYY-MM-DD), whether or not there is data for all of them. */
+  range: { first: string; last: string };
+  /** True when there is data before the period, so the previous period can be shown. */
+  hasEarlier: boolean;
 }
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
@@ -59,25 +63,35 @@ function dayOfSession(s: Session, days: DayBucket[]): string | null {
   return null;
 }
 
+const isoDate = (y: number, m0: number, d: number) => new Date(Date.UTC(y, m0, d)).toISOString().slice(0, 10);
+
+/**
+ * First and last date of a period. `offset` counts periods back from the current one:
+ * 0 = the last 7 / 30 days or this month and the 11 before it, 1 = the period before that, ...
+ */
+export function periodRange(period: Period, today: string, offset = 0, earliest?: string): { first: string; last: string } {
+  const [y, m, d] = today.split("-").map(Number) as [number, number, number];
+  if (period === "7d" || period === "30d") {
+    const n = period === "7d" ? 7 : 30;
+    return { first: isoDate(y, m - 1, d - n * (offset + 1) + 1), last: isoDate(y, m - 1, d - n * offset) };
+  }
+  if (period === "12m") {
+    const first = isoDate(y, m - 12 - 12 * offset, 1);
+    return { first, last: offset ? isoDate(y, m - 12 * offset, 0) : today };
+  }
+  return { first: earliest ?? today, last: today };
+}
+
 export function buildView(
   result: StatsResult,
   period: Period,
   today: string,
+  offset = 0,
 ): ViewModel {
   const allDays = result.days;
-  const todayIdx = allDays.findIndex((d) => d.date === today);
-  const lastIdx = todayIdx >= 0 ? todayIdx : allDays.length - 1;
-  let firstIdx: number;
-  if (period === "7d" || period === "30d") {
-    firstIdx = Math.max(0, lastIdx - (period === "7d" ? 7 : 30) + 1);
-  } else if (period === "12m") {
-    // This month and the 11 before it.
-    const [y, m] = today.split("-").map(Number) as [number, number];
-    const first = new Date(Date.UTC(y, m - 12, 1)).toISOString().slice(0, 10);
-    firstIdx = Math.max(0, allDays.findIndex((d) => d.date >= first));
-  } else firstIdx = 0;
-  const days = allDays.slice(firstIdx, lastIdx + 1);
-  const firstDate = days[0]?.date ?? today;
+  const range = periodRange(period, today, period === "all" ? 0 : offset, allDays[0]?.date);
+  const days = allDays.filter((d) => d.date >= range.first && d.date <= range.last);
+  const firstDate = range.first;
   const inPeriod = new Set(days.map((d) => d.date));
 
   const sessions = result.sessions
@@ -155,5 +169,7 @@ export function buildView(
     chargeMinPerPct: result.chargeMinPerPct,
     hasEnergy,
     hasArea,
+    range,
+    hasEarlier: period !== "all" && allDays.length > 0 && allDays[0]!.date < range.first,
   };
 }

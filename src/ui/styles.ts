@@ -28,6 +28,59 @@ export const cardStyles = css`
     flex-wrap: wrap;
     margin-bottom: 12px;
   }
+  .title-wrap {
+    min-width: 0;
+  }
+  .now {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    margin: 2px 0 0 32px;
+    font-size: 0.875rem;
+    color: var(--secondary-text-color);
+  }
+  .now i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .now i.active {
+    animation: vs-pulse 2s ease-in-out infinite;
+  }
+  @keyframes vs-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .now i.active {
+      animation: none;
+    }
+  }
+  .now-error {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--error-color, #db4437);
+  }
+  .now-error ha-icon {
+    --mdc-icon-size: 16px;
+  }
+  .header-ctl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .period-nav .range {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .period-nav .range:disabled {
+    opacity: 1;
+  }
   .title {
     font-size: 1.25rem;
     font-weight: 500;

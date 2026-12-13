@@ -35,6 +35,8 @@ export interface HomeAssistant {
   language?: string;
   locale?: { language: string; number_format?: string; time_format?: string };
   config: { time_zone: string };
+  /** Translated state of an entity (Home Assistant 2024.4+). */
+  formatEntityState?(stateObj: HassEntityState, state?: string): string;
   callWS<T>(msg: Record<string, unknown>): Promise<T>;
 }
 
