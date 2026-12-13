@@ -36,7 +36,7 @@ import "./editor";
 
 type Panel = "energy" | "metrics" | "battery";
 
-const VERSION = "0.1.0-beta.10";
+const VERSION = "0.1.0-beta.11";
 /** Extra history before the period so that sessions starting just before it are complete. */
 const LOOKBACK_S = 24 * 3600;
 const REFRESH_MS = 10 * 60 * 1000;
@@ -307,14 +307,25 @@ export class VacuumStatsCard extends LitElement {
     </ha-card>`;
   }
 
-  private rolesCache?: { entities: unknown; config: unknown; roles: Partial<Record<Role, string>> };
+  private rolesCache?: { entities: unknown; config: unknown; result: unknown; roles: Partial<Record<Role, string>> };
 
-  /** Roles for the live status line; discovery runs again only when the entity registry or config changes. */
+  /**
+   * Roles for the live status line: what the integration uses (its settings may name the energy
+   * and power sensors), else what the card finds; the card's own settings win. Discovery runs
+   * again only when the entity registry, the config or the integration's data changes.
+   */
   private liveRoles(): Partial<Record<Role, string>> {
     const c = this.rolesCache;
-    if (c && c.entities === this.hass!.entities && c.config === this.config) return c.roles;
+    const result = this.source === "integration" ? this.result : undefined;
+    if (c && c.entities === this.hass!.entities && c.config === this.config && c.result === result) return c.roles;
     const roles = this.roles();
-    this.rolesCache = { entities: this.hass!.entities, config: this.config, roles };
+    const cfg = this.config!;
+    for (const [role, id] of Object.entries(result?.entities ?? {}) as [Role, string][]) {
+      const explicit =
+        (role === "power" && cfg.power_entity) || (role === "energy" && cfg.energy_entity) || (cfg.entities && role in cfg.entities);
+      if (id && !explicit) roles[role] = id;
+    }
+    this.rolesCache = { entities: this.hass!.entities, config: this.config, result, roles };
     return roles;
   }
 

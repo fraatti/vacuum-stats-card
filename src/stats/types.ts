@@ -153,6 +153,8 @@ export interface TypeSummary {
 }
 
 export interface StatsResult {
+  /** Entities the Vacuum Stats integration uses, by role (integration data only). */
+  entities?: Partial<Record<Role, string>>;
   range: { start: number; end: number };
   sessions: Session[];
   /** Energy by activity over the whole range (Wh), scaled to the energy counter when available. */
