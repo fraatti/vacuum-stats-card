@@ -1,0 +1,164 @@
+{
+  "card": {
+    "name": "Vacuum Stats Card",
+    "description": "Robot vacuum usage and energy statistics",
+    "default_title": "Vacuum statistics"
+  },
+  "period": {
+    "7d": "7 days",
+    "30d": "30 days",
+    "12m": "12 months",
+    "all": "All"
+  },
+  "kpi": {
+    "sessions": "Cleanings",
+    "cleaning_time": "Cleaning time",
+    "area": "Area",
+    "energy": "Energy",
+    "energy_per_session": "Per cleaning",
+    "standby": "Standby"
+  },
+  "series": {
+    "title": "Over time",
+    "energy": "Energy",
+    "sessions": "Cleanings",
+    "time": "Time",
+    "area": "Area",
+    "standby": "Standby",
+    "active": "Cleaning and dock work",
+    "hint": "Tap a day to open its timeline"
+  },
+  "sessions": {
+    "title": "Cleanings",
+    "show_more": "Show more",
+    "show_less": "Show less",
+    "none": "No cleanings in this period",
+    "in_progress": "In progress",
+    "phases": "Phases",
+    "battery": "Battery",
+    "charging": "Charging to full",
+    "drying": "Mop drying",
+    "mop_washes": "Mop washes",
+    "bin_emptyings": "Bin emptyings",
+    "interruptions": "Interruptions",
+    "errors": "Errors",
+    "map": "Map",
+    "robot_time": "Robot-reported time",
+    "energy_split": "Energy",
+    "drying_estimate": "Of which mop drying (estimate)",
+    "charge_interrupted": "interrupted – not used for battery health"
+  },
+  "type": {
+    "vacuum": "Vacuum",
+    "mop": "Mop",
+    "vacuum_and_mop": "Vacuum and mop",
+    "vacuum_then_mop": "Vacuum, then mop",
+    "unknown": "Cleaning"
+  },
+  "phase": {
+    "vacuum": "Vacuuming",
+    "mop": "Mopping"
+  },
+  "activity": {
+    "standby": "Standby",
+    "charging": "Charging",
+    "charging_drying": "Charging and drying",
+    "drying": "Mop drying",
+    "mop_washing": "Mop washing",
+    "bin_emptying": "Bin emptying",
+    "cleaning": "Cleaning",
+    "other": "Other",
+    "unknown": "Unknown"
+  },
+  "energy": {
+    "title": "Energy by activity"
+  },
+  "metrics": {
+    "title": "Efficiency",
+    "type": "Type",
+    "count": "Count",
+    "speed": "m²/h",
+    "wh_per_m2": "Wh/m²",
+    "wh_per_session": "Wh/cleaning",
+    "battery_per_m2": "Battery %/m²",
+    "charge_wh_per_pct": "Charging energy per battery %",
+    "charge_min_per_pct": "Charging time per battery %"
+  },
+  "unit": {
+    "min": "min",
+    "h": "h",
+    "m2": "m²",
+    "wh": "Wh",
+    "kwh": "kWh",
+    "w": "W",
+    "pct": "%",
+    "kw": "kW"
+  },
+  "status": {
+    "loading": "Loading history…",
+    "error": "Could not load history: {message}",
+    "no_entity": "Set the vacuum entity (entity:) in the card configuration.",
+    "entity_missing": "Entity {entity} not found.",
+    "history_from": "Computed from Home Assistant history, available from {date}.",
+    "integration_hint": "Install the Vacuum Stats integration to keep statistics beyond the recorder's retention.",
+    "integration_from": "Statistics kept by the Vacuum Stats integration since {date}.",
+    "integration_not_set_up": "Vacuum Stats is installed but not set up for this vacuum.",
+    "set_up_integration": "Set it up",
+    "setup_guide": "Setup guide"
+  },
+  "editor": {
+    "entity": "Vacuum",
+    "title": "Title (optional)",
+    "period": "Default period",
+    "energy_entity": "Energy sensor (kWh, optional)",
+    "power_entity": "Power sensor (W, optional)",
+    "sections": "Sections",
+    "max_width": "Maximum width (optional)",
+    "session_rows": "Cleanings shown in the list",
+    "detected": "Detected entities",
+    "not_detected": "not found",
+    "section": {
+      "kpis": "Key figures",
+      "timeseries": "Over time",
+      "sessions": "Cleanings",
+      "energy": "Energy by activity",
+      "metrics": "Efficiency",
+      "battery": "Battery health",
+      "timeline": "Power and activity"
+    },
+    "role": {
+      "status": "Status",
+      "battery": "Battery",
+      "area": "Cleaning area",
+      "cleaningTime": "Cleaning time",
+      "mopAttached": "Mop attached",
+      "cleaningMode": "Cleaning mode",
+      "drying": "Mop drying time left",
+      "map": "Selected map",
+      "error": "Vacuum error"
+    }
+  },
+  "battery": {
+    "title": "Battery health",
+    "charge_time": "Charging time per battery %",
+    "use_per_area": "Battery used per m²",
+    "trend": "{pct} from the first to the last third",
+    "too_few": "Not enough cleanings yet",
+    "hint": "A rising trend means the battery is ageing.",
+    "need_time": "A trend needs about two months of cleanings",
+    "type_note": "Cleanings of type “{type}”."
+  },
+  "timeline": {
+    "title": "Power and activity",
+    "prev": "Previous day",
+    "next": "Next day",
+    "today": "Today",
+    "no_data": "No power or activity data for this day",
+    "loading": "Loading…",
+    "hint": "Point at the chart to see the power and what the robot was doing",
+    "power": "Power, 5 min average",
+    "peak": "Short peak",
+    "show": "Show on the timeline",
+    "away": "Robot away from the dock"
+  }
+}

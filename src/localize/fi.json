@@ -1,0 +1,164 @@
+{
+  "card": {
+    "name": "Vacuum Stats Card",
+    "description": "Robotti-imurin käyttö- ja energiatilastot",
+    "default_title": "Imurin tilastot"
+  },
+  "period": {
+    "7d": "7 pv",
+    "30d": "30 pv",
+    "12m": "12 kk",
+    "all": "Kaikki"
+  },
+  "kpi": {
+    "sessions": "Siivouskerrat",
+    "cleaning_time": "Siivousaika",
+    "area": "Pinta-ala",
+    "energy": "Energia",
+    "energy_per_session": "Kerralta",
+    "standby": "Valmiustila"
+  },
+  "series": {
+    "title": "Ajan mittaan",
+    "energy": "Energia",
+    "sessions": "Kerrat",
+    "time": "Aika",
+    "area": "Ala",
+    "standby": "Valmiustila",
+    "active": "Siivous ja telakan työt",
+    "hint": "Napauta päivää avataksesi sen aikajanan"
+  },
+  "sessions": {
+    "title": "Siivoukset",
+    "show_more": "Näytä lisää",
+    "show_less": "Näytä vähemmän",
+    "none": "Ei siivouksia tällä jaksolla",
+    "in_progress": "Käynnissä",
+    "phases": "Vaiheet",
+    "battery": "Akku",
+    "charging": "Lataus täyteen",
+    "drying": "Mopin kuivaus",
+    "mop_washes": "Mopin pesut",
+    "bin_emptyings": "Roskien tyhjennykset",
+    "interruptions": "Keskeytykset",
+    "errors": "Virheet",
+    "map": "Kartta",
+    "robot_time": "Robotin ilmoittama aika",
+    "energy_split": "Energia",
+    "drying_estimate": "Josta mopin kuivaus (arvio)",
+    "charge_interrupted": "keskeytyi – ei mukana akun kunnossa"
+  },
+  "type": {
+    "vacuum": "Imurointi",
+    "mop": "Moppaus",
+    "vacuum_and_mop": "Imurointi ja moppaus",
+    "vacuum_then_mop": "Imurointi, sitten moppaus",
+    "unknown": "Siivous"
+  },
+  "phase": {
+    "vacuum": "Imurointi",
+    "mop": "Moppaus"
+  },
+  "activity": {
+    "standby": "Valmiustila",
+    "charging": "Lataus",
+    "charging_drying": "Lataus ja kuivaus",
+    "drying": "Mopin kuivaus",
+    "mop_washing": "Mopin pesu",
+    "bin_emptying": "Roskien tyhjennys",
+    "cleaning": "Siivous",
+    "other": "Muu",
+    "unknown": "Tuntematon"
+  },
+  "energy": {
+    "title": "Energia toiminnoittain"
+  },
+  "metrics": {
+    "title": "Tehokkuus",
+    "type": "Tyyppi",
+    "count": "Kertoja",
+    "speed": "m²/h",
+    "wh_per_m2": "Wh/m²",
+    "wh_per_session": "Wh/kerta",
+    "battery_per_m2": "Akku %/m²",
+    "charge_wh_per_pct": "Latausenergia akkuprosenttia kohden",
+    "charge_min_per_pct": "Latausaika akkuprosenttia kohden"
+  },
+  "unit": {
+    "min": "min",
+    "h": "h",
+    "m2": "m²",
+    "wh": "Wh",
+    "kwh": "kWh",
+    "w": "W",
+    "pct": "%",
+    "kw": "kW"
+  },
+  "status": {
+    "loading": "Haetaan historiaa…",
+    "error": "Historian haku epäonnistui: {message}",
+    "no_entity": "Määritä imurin entiteetti (entity:) kortin asetuksissa.",
+    "entity_missing": "Entiteettiä {entity} ei löydy.",
+    "history_from": "Laskettu Home Assistantin historiasta, saatavilla {date} alkaen.",
+    "integration_hint": "Asenna Vacuum Stats -integraatio, niin tilastot säilyvät myös historian säilytysajan jälkeen.",
+    "integration_from": "Tilastot Vacuum Stats -integraatiosta, {date} alkaen.",
+    "integration_not_set_up": "Vacuum Stats on asennettu, mutta sitä ei ole otettu käyttöön tälle imurille.",
+    "set_up_integration": "Ota käyttöön",
+    "setup_guide": "Käyttöönotto-ohje"
+  },
+  "editor": {
+    "entity": "Imuri",
+    "title": "Otsikko (valinnainen)",
+    "period": "Oletusjakso",
+    "energy_entity": "Energia-anturi (kWh, valinnainen)",
+    "power_entity": "Teho-anturi (W, valinnainen)",
+    "sections": "Osiot",
+    "max_width": "Enimmäisleveys (valinnainen)",
+    "session_rows": "Listassa näytettävät siivoukset",
+    "detected": "Tunnistetut entiteetit",
+    "not_detected": "ei löytynyt",
+    "section": {
+      "kpis": "Tunnusluvut",
+      "timeseries": "Ajan mittaan",
+      "sessions": "Siivoukset",
+      "energy": "Energia toiminnoittain",
+      "metrics": "Tehokkuus",
+      "battery": "Akun kunto",
+      "timeline": "Teho ja toiminta"
+    },
+    "role": {
+      "status": "Tila",
+      "battery": "Akku",
+      "area": "Siivottu ala",
+      "cleaningTime": "Siivousaika",
+      "mopAttached": "Moppi kiinni",
+      "cleaningMode": "Siivoustila",
+      "drying": "Kuivausaikaa jäljellä",
+      "map": "Valittu kartta",
+      "error": "Imurin virhe"
+    }
+  },
+  "battery": {
+    "title": "Akun kunto",
+    "charge_time": "Latausaika akkuprosenttia kohden",
+    "use_per_area": "Akkua kuluu neliötä kohden",
+    "trend": "{pct} ensimmäisestä viimeiseen kolmannekseen",
+    "too_few": "Siivouksia on vielä liian vähän",
+    "hint": "Nouseva suunta kertoo akun ikääntymisestä.",
+    "need_time": "Trendiä varten tarvitaan noin kahden kuukauden siivoukset",
+    "type_note": "Siivoustyyppi: {type}."
+  },
+  "timeline": {
+    "title": "Teho ja toiminta",
+    "prev": "Edellinen päivä",
+    "next": "Seuraava päivä",
+    "today": "Tänään",
+    "no_data": "Tälle päivälle ei ole teho- tai toimintatietoja",
+    "loading": "Ladataan…",
+    "hint": "Osoita kaaviota nähdäksesi tehon ja sen, mitä robotti teki",
+    "power": "Teho, 5 min keskiarvo",
+    "peak": "Lyhyt piikki",
+    "show": "Näytä aikajanalla",
+    "away": "Robotti poissa telakalta"
+  }
+}
